@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuta — Manga Editor / Nebula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07060c;
+    --panel:#110e1c;
+    --panel-2:#171226;
+    --ink:#f2eef8;
+    --ash:#948fae;
+    --line:#242038;
+    --violet:#a855f7;
+    --magenta:#ec4899;
+    --cyan:#38bdf8;
+    --disp:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation:none !important; transition-duration:0.001ms !important; }
+  }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--body); line-height:1.55;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--violet); color:#fff; }
+  a{ color:inherit; }
+  :focus-visible{ outline:2px solid var(--violet); outline-offset:3px; }
+  h1,h2,h3{ font-family:var(--disp); margin:0; }
+
+  /* ===== nav ===== */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 32px; background:rgba(7,6,12,0.75);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .mark{ font-family:var(--disp); font-weight:700; font-size:16px; letter-spacing:0.03em; }
+  .nav .mark span{ color:var(--violet); }
+  .nav ul{ list-style:none; display:flex; gap:28px; margin:0; padding:0; }
+  .nav a{ text-decoration:none; font-size:13.5px; color:var(--ash); font-weight:500; position:relative; }
+  .nav a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-4px; height:1px;
+    background:var(--violet); transform:scaleX(0); transform-origin:left;
+    transition:transform 0.3s ease;
+  }
+  .nav a:hover{ color:var(--ink); }
+  .nav a:hover::after{ transform:scaleX(1); }
+  @media (max-width:640px){ .nav ul{ display:none; } }
+
+  section{ max-width:1040px; margin:0 auto; padding:100px 32px; position:relative; }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--violet);
+    letter-spacing:0.08em; text-transform:uppercase; display:block; margin-bottom:14px;
+  }
+
+  /* ===== hero with animated nebula ===== */
+  .hero{
+    padding-top:120px; padding-bottom:110px;
+    position:relative; overflow:hidden;
+    min-height:80vh; display:flex; flex-direction:column; justify-content:center;
+  }
+  .nebula-field{ position:absolute; inset:-10%; z-index:0; pointer-events:none; }
+  .blob{
+    position:absolute; border-radius:50%; filter:blur(70px);
+    opacity:0.55; mix-blend-mode:screen;
+  }
+  .blob.b1{ width:420px; height:420px; background:var(--violet); top:-10%; left:5%; animation:drift1 26s ease-in-out infinite; }
+  .blob.b2{ width:360px; height:360px; background:var(--magenta); top:30%; right:0%; animation:drift2 32s ease-in-out infinite; }
+  .blob.b3{ width:300px; height:300px; background:var(--cyan); bottom:-15%; left:30%; animation:drift3 22s ease-in-out infinite; opacity:0.35; }
+  @keyframes drift1{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(60px,40px) scale(1.15); } }
+  @keyframes drift2{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-50px,30px) scale(0.9); } }
+  @keyframes drift3{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(30px,-40px) scale(1.1); } }
+
+  .stars{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .star{
+    position:absolute; width:2px; height:2px; background:#fff; border-radius:50%;
+    animation:twinkle 3.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{ opacity:0.15; } 50%{ opacity:0.9; } }
+
+  .hero-content{ position:relative; z-index:1; }
+  .hero h1{
+    font-size:clamp(2.8rem, 8vw, 5.2rem);
+    font-weight:700; line-height:1.0; letter-spacing:-0.01em;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(90deg, var(--violet), var(--magenta));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero .tagline{ margin-top:22px; font-size:17px; color:var(--ash); max-width:50ch; }
+  .handle{ font-family:var(--mono); font-size:13px; color:var(--cyan); margin-top:10px; display:inline-block; }
+  .hero-links{ margin-top:34px; display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; text-decoration:none;
+    padding:12px 20px; border:1px solid var(--line); border-radius:3px;
+    color:var(--ink); transition:border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    display:inline-block;
+  }
+  .btn.solid{
+    background:linear-gradient(90deg, var(--violet), var(--magenta));
+    border-color:transparent; font-weight:500;
+  }
+  .btn:hover{ border-color:var(--violet); transform:translateY(-2px); }
+  .btn.solid:hover{ filter:brightness(1.1); }
+
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ===== showcase / one card per type ===== */
+  .type-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:16px;
+    margin-top:36px;
+  }
+  @media (max-width:900px){ .type-grid{ grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:520px){ .type-grid{ grid-template-columns:1fr; } }
+  .vid-card{
+    text-decoration:none; color:inherit;
+    background:var(--panel); border:1px solid var(--line); border-radius:6px;
+    overflow:hidden; display:block;
+    transition:transform 0.3s ease, border-color 0.3s ease;
+  }
+  .vid-card:hover, .vid-card:focus-visible{ transform:translateY(-5px); border-color:var(--violet); }
+  .vid-thumb{
+    height:170px; position:relative; display:flex; align-items:center; justify-content:center;
+    background-size:200% 200%; animation:swirl 12s ease-in-out infinite;
+  }
+  @keyframes swirl{ 0%,100%{ background-position:0% 0%; } 50%{ background-position:100% 100%; } }
+  .vid-thumb .play{
+    color:rgba(255,255,255,0.9); font-size:22px; opacity:0; transition:opacity 0.3s ease;
+  }
+  .vid-card:hover .vid-thumb .play{ opacity:1; }
+  .vid-thumb.has-img{ animation:none; background:var(--bg); }
+  .thumb-img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; z-index:0; transition:transform 0.4s ease, filter 0.4s ease;
+    filter:brightness(0.82);
+  }
+  .vid-card:hover .thumb-img{ transform:scale(1.06); filter:brightness(0.55); }
+  .vid-thumb.has-img .play{ position:relative; z-index:1; }
+  .t-pfp-img{ background:var(--bg); animation:none; }
+  .pfp-img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .t-pfp{ background-image:radial-gradient(circle at 40% 35%, #f472b6, #1a0f2e 75%); }
+  .t-montage{ background-image:radial-gradient(circle at 30% 30%, var(--violet), #150a22 75%); }
+  .t-manga{ background-image:radial-gradient(circle at 60% 40%, var(--magenta), #1a0f2e 75%); }
+  .t-mixtape{ background-image:radial-gradient(circle at 50% 50%, var(--cyan), #0d1420 80%); }
+  .vid-meta{ padding:14px 16px; }
+  .vid-title{ display:block; font-weight:500; font-size:15px; }
+  .vid-sub{ display:block; font-family:var(--mono); font-size:11px; color:var(--ash); margin-top:4px; }
+
+  /* ===== channel ===== */
+  .channel{
+    background:var(--panel); border:1px solid var(--line); padding:36px; margin-top:36px;
+    position:relative; overflow:hidden;
+  }
+  .channel-top{ display:flex; flex-wrap:wrap; gap:24px; align-items:center; justify-content:space-between; }
+  .channel-name{ font-size:1.4rem; }
+  .channel-name span{ color:var(--ash); font-family:var(--mono); font-size:13px; display:block; margin-top:4px; font-weight:400; }
+
+  .goal-track{ margin-top:30px; }
+  .goal-track .labels{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:12px; color:var(--ash); margin-bottom:8px; }
+  .goal-track .labels .now{ color:var(--cyan); }
+  .goal-bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; position:relative; }
+  .goal-fill{
+    height:100%; width:80%; border-radius:4px;
+    background:linear-gradient(90deg, var(--violet), var(--magenta), var(--cyan));
+    background-size:200% 100%;
+    animation:flow 6s linear infinite;
+  }
+  @keyframes flow{ 0%{ background-position:0% 0%; } 100%{ background-position:200% 0%; } }
+
+  /* ===== skills — quiet list ===== */
+  .skills-list{ margin-top:30px; border-top:1px solid var(--line); }
+  .skills-list .row{ display:flex; justify-content:space-between; gap:20px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .skills-list .row span:first-child{ font-weight:500; }
+  .skills-list .row span:last-child{ color:var(--ash); font-family:var(--mono); font-size:13px; text-align:right; }
+
+  /* ===== contact ===== */
+  .bubble{
+    position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:34px 34px 30px; margin-top:16px; max-width:640px;
+    box-shadow:0 0 0 1px rgba(168,85,247,0.05);
+  }
+  .bubble::before{
+    content:""; position:absolute; inset:-1px; border-radius:18px; padding:1px;
+    background:linear-gradient(135deg, var(--violet), transparent 40%, transparent 60%, var(--cyan));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    opacity:0.5; pointer-events:none;
+  }
+  .bubble h3{ font-size:1.3rem; margin-bottom:6px; }
+  .bubble p.sub{ color:var(--ash); font-size:14.5px; margin:0 0 22px; }
+  form{ display:grid; gap:16px; margin-top:6px; }
+  label{ font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ash); display:block; margin-bottom:6px; }
+  input, textarea{
+    width:100%; font-family:var(--body); font-size:14.5px;
+    background:var(--bg); border:1px solid var(--line); border-radius:3px;
+    padding:11px 13px; color:var(--ink);
+  }
+  input:focus, textarea:focus{ border-color:var(--violet); }
+  textarea{ resize:vertical; min-height:90px; }
+
+  .alt-contact{
+    display:flex; align-items:center; gap:10px;
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:13.5px; color:var(--ash);
+  }
+  .discord-tag{
+    font-family:var(--mono); font-size:13px; color:var(--ink);
+    background:var(--bg); border:1px solid var(--line); border-radius:4px;
+    padding:5px 10px;
+  }
+
+  footer{
+    text-align:center; padding:40px 24px 56px;
+    font-family:var(--mono); font-size:11.5px; color:var(--ash);
+    border-top:1px solid var(--line); margin-top:20px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="mark">NEBULA<span>||</span>YUTA</span>
+  <ul>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#channel">Channel</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="nebula-field">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <div class="stars" id="starField"></div>
+
+  <div class="hero-content">
+    <span class="eyebrow">Manga Editor</span>
+    <h1>I turn manga panels into <span class="grad">edits people stop scrolling for.</span></h1>
+    <p class="tagline">No.1 Middle East Manga Editor — cleaning, typesetting, redraws, and panel edits, built into videos for scanlation teams, channels, and creators.</p>
+    <span class="handle">@yuta_editz-28</span>
+    <div class="hero-links">
+      <a href="#work" class="btn solid">See the work</a>
+      <a href="#contact" class="btn">Commission a video</a>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <span class="eyebrow">Selected Work</span>
+  <h2>Types of edits I make</h2>
+
+  <div class="type-grid reveal">
+    <div class="vid-card">
+      <div class="vid-thumb t-pfp-img"><img src="yuta-pfp.png" alt="PFP edit by Yuta" class="pfp-img"></div>
+      <div class="vid-meta"><span class="vid-title">PFP</span><span class="vid-sub">Custom PFP Edit</span></div>
+    </div>
+    <a class="vid-card" href="https://youtu.be/9peFMaeDAPc" target="_blank" rel="noopener">
+      <div class="vid-thumb has-img"><img src="https://img.youtube.com/vi/9peFMaeDAPc/hqdefault.jpg" alt="Montage edit thumbnail" class="thumb-img"><span class="play">▶</span></div>
+      <div class="vid-meta"><span class="vid-title">Montage</span><span class="vid-sub">Watch on YouTube</span></div>
+    </a>
+    <a class="vid-card" href="https://youtube.com/shorts/gfylUqehiMU" target="_blank" rel="noopener">
+      <div class="vid-thumb has-img"><img src="https://img.youtube.com/vi/gfylUqehiMU/hqdefault.jpg" alt="Manga edit thumbnail" class="thumb-img"><span class="play">▶</span></div>
+      <div class="vid-meta"><span class="vid-title">Manga Edit</span><span class="vid-sub">Watch on YouTube</span></div>
+    </a>
+    <a class="vid-card" href="https://youtube.com/shorts/XGI-2Qyr_Sg" target="_blank" rel="noopener">
+      <div class="vid-thumb has-img"><img src="https://img.youtube.com/vi/XGI-2Qyr_Sg/hqdefault.jpg" alt="Mixtape edit thumbnail" class="thumb-img"><span class="play">▶</span></div>
+      <div class="vid-meta"><span class="vid-title">Mixtape</span><span class="vid-sub">Watch on YouTube</span></div>
+    </a>
+  </div>
+</section>
+
+<section id="channel">
+  <span class="eyebrow">Channel</span>
+  <h2>Where the finished work lives</h2>
+  <div class="channel reveal">
+    <div class="channel-top">
+      <div class="channel-name">Nebula || 剣Yuta<span>@yuta_editz-28</span></div>
+      <a href="https://www.youtube.com/@yuta_editz-28" target="_blank" rel="noopener" class="btn solid">Watch the channel →</a>
+    </div>
+    <div class="goal-track">
+      <div class="labels"><span>885 reached</span><span class="now">chasing 1,000</span></div>
+      <div class="goal-bar"><div class="goal-fill"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <span class="eyebrow">Skills</span>
+  <h2>What I bring to a project</h2>
+  <div class="skills-list reveal">
+    <div class="row"><span>PFP Creation</span><span>After Effects</span></div>
+    <div class="row"><span>Manga Edits</span><span>After Effects · Alight Motion</span></div>
+    <div class="row"><span>Montages &amp; Mixtapes</span><span>CapCut · After Effects</span></div>
+    <div class="row"><span>Motion Design</span><span>Alight Motion</span></div>
+    <div class="row"><span>Delivery</span><span>4K · Vertical &amp; Widescreen</span></div>
+  </div>
+</section>
+
+<section id="contact">
+  <span class="eyebrow">Contact</span>
+  <h2>Want a video made?</h2>
+  <div class="bubble reveal">
+    <h3>Tell me about the project</h3>
+    <p class="sub">Chapter edits, trailers, panel shorts — send the details and I'll reply within a couple of days.</p>
+    <form id="commissionForm">
+      <div>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required>
+      </div>
+      <div>
+        <label for="project">Project details</label>
+        <textarea id="project" name="project" required placeholder="Series, chapter range, length, deadline..."></textarea>
+      </div>
+      <div class="submit-row">
+        <button type="submit" class="btn solid">Send message</button>
+      </div>
+    </form>
+    <div class="alt-contact">
+      <span>Prefer Discord?</span>
+      <span class="discord-tag">amiyuta_.</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Nebula || 剣Yuta — @yuta_editz-28 — © 2026
+</footer>
+
+<script>
+  // starfield
+  const starField = document.getElementById('starField');
+  const starCount = window.innerWidth < 700 ? 35 : 70;
+  for(let i=0;i<starCount;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*3.4) + 's';
+    s.style.opacity = (0.2 + Math.random()*0.6).toFixed(2);
+    starField.appendChild(s);
+  }
+
+  // reveal-on-scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // contact form -> mailto (swap for a real form backend if you want actual delivery)
+  const form = document.getElementById('commissionForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = encodeURIComponent(form.name.value);
+    const email = encodeURIComponent(form.email.value);
+    const project = encodeURIComponent(form.project.value);
+    const subject = encodeURIComponent('Video commission inquiry');
+    const body = `From: ${name} (${email})%0D%0A%0D%0A${project}`;
+    window.location.href = `mailto:hello@yutaeditz.com?subject=${subject}&body=${body}`;
+  });
+</script>
+
+</body>
+</html>
